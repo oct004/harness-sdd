@@ -1,0 +1,12 @@
+{
+  "project": "flow",
+  "description": "Harness SDD vacío, listo para arrancar. Las features se añaden a medida que se necesitan.",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "require_approved_spec_to_implement": true,
+    "valid_status": ["pending", "spec_ready", "in_progress", "done", "blocked"],
+    "sdd_required_when": "feature has \"sdd\": true"
+  },
+  "features": []
+}

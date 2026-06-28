@@ -1,0 +1,52 @@
+{
+  "$schema_comment": "Manifiesto de hooks para .claude/settings.json. Copia este contenido a .claude/settings.json (a nivel de proyecto) para activar la verificación automática y el soporte de auto-aprendizaje. NO está activo hasta que lo hagas.",
+  "_instructions": "Los hooks los ejecuta el harness, no el agente, así que no se pueden saltar mientras la sesión esté activa.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -ExecutionPolicy Bypass -File ./init.ps1 | Select-String -Pattern '\\[(OK|FAIL|WARN)\\]' | Select-Object -Last 8",
+            "description": "Tras editar o escribir archivos, corre init.ps1 y muestra el resumen (OK/FAIL/WARN) de las últimas 8 líneas."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -ExecutionPolicy Bypass -File ./init.ps1 > .harness/init.log 2>&1; if ($LASTEXITCODE -eq 0) { Write-Host '[harness] init.ps1 OK — sesión cerrada limpia' } else { Write-Host '[harness] init.ps1 FALLÓ — revisa .harness/init.log antes de cerrar' }",
+            "description": "Antes de cerrar la sesión, fuerza una verificación completa. Si init.ps1 falla, el harness emite un aviso antes de permitir Stop."
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -ExecutionPolicy Bypass -File ./init.ps1 | Select-String -Pattern '\\[FAIL\\]' | ForEach-Object { Write-Host \"[harness-pre-flight] $_ - resuelve antes de empezar a trabajar\" }",
+            "description": "Al iniciar sesión, falla rápido si init.ps1 detecta problemas estructurales (falta de archivos base, specs rotas, etc.)."
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(powershell -ExecutionPolicy Bypass -File ./init.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File .\\init.ps1)",
+      "Bash(python -m unittest*)",
+      "Bash(python -m src.cli*)",
+      "Bash(py -m unittest*)",
+      "Bash(py -m src.cli*)",
+      "Bash(python3 -m unittest*)",
+      "Bash(python3 -m src.cli*)"
+    ]
+  }
+}

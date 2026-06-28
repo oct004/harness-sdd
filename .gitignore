@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Claude Code (machine-local — NO commit)
+.claude/settings.local.json
+.claude/settings.json        # solo si lo activas via .harness/settings.hooks.json
+
+# Harness runtime (no commit; queda el .harness/ con el manifiesto)
+progress/*.tmp
+*.tmp
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+
+# Tests
+.tox/
+.coverage
+coverage.xml
+
+# Project
+notes.json
+*.notes.json
