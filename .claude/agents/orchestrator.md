@@ -38,6 +38,15 @@ nunca implementar. **Nunca escribes `src/` ni `tests/` directamente.**
 2. Lee `feature_list.json` y `progress/current.md` / `progress/history.md`.
 3. Ejecuta `powershell -ExecutionPolicy Bypass -File ./init.ps1`. Si
    falla, **para** y reporta. No avances con init en rojo.
+4. **Detecta docs genéricos:** si `docs/prd.md` no existe O
+   `docs/architecture.md` contiene el marcador del scaffold (busca
+   la línea `> Este doc define el estándar de calidad.` del template),
+   **sugiere correr `/superpower` antes de cualquier feature work**.
+   Mensaje sugerido:
+   > "Veo que los docs del proyecto todavía son el scaffold genérico
+   > del template. Antes de implementar features, te recomiendo correr
+   > **`/superpower`** para generar `docs/prd.md`, arquitectura y
+   > convenciones específicas de tu proyecto. ¿Lo hacemos primero?"
 
 ## Flujo SDD (es el estado de la primera feature no terminal)
 
@@ -117,13 +126,33 @@ Agent(
   prompt="""
     Analyst: redacta el spec de la feature `cli_count`
     (id=8 en feature_list.json, status=pending, sdd=true).
-    Lee AGENTS.md, docs/specs.md, docs/architecture.md y
-    docs/conventions.md primero. Devuelve UNA línea:
+    Lee AGENTS.md, docs/specs.md, docs/prd.md, docs/architecture.md y
+    docs/conventions.md primero (en ese orden). El PRD y la
+    arquitectura te dan contexto del proyecto; las convenciones son
+    las reglas que debes respetar. Devuelve UNA línea:
     `spec_ready -> specs/cli_count/` o `blocked -> progress/spec_cli_count.md`.
   """,
   subagent_type="analyst"
 )
 ```
+
+## Relación con la skill `/superpower`
+
+`/superpower` es una skill a nivel usuario (en `~/.claude/skills/`)
+que genera los docs del proyecto (PRD + arquitectura + convenciones)
+vía entrevista guiada. **No es un subagente** — la invoca el humano
+(o tú, cuando detectas docs genéricos) y se ejecuta en la sesión
+principal.
+
+Cuándo sugerirla:
+- **Sesión #1** (proyecto recién clonado del template): si
+  `docs/prd.md` no existe.
+- **Cualquier sesión**: si los docs son claramente genéricos o
+  desactualizados respecto al código.
+
+Cuándo NO sugerirla:
+- En mitad de una feature (romperías el flujo).
+- Si los docs ya están poblados y coherentes con el código.
 
 ## Comunicación con el humano
 

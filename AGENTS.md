@@ -12,6 +12,11 @@
 3. Ejecuta `powershell -ExecutionPolicy Bypass -File ./init.ps1`. Si
    falla, **para** y reporta. (Este sistema tiene Windows PowerShell
    5.1, no PowerShell Core; `pwsh` no está disponible.)
+4. **¿Primera vez en este proyecto?** Si `docs/prd.md` no existe o
+   la arquitectura es todavía el scaffold genérico, corre
+   **`/superpower`** antes de añadir features. La skill entrevista
+   al usuario y genera el PRD + arquitectura + convenciones
+   específicas del proyecto.
 
 ## Mapa del repositorio
 
@@ -27,6 +32,7 @@
 | `docs/conventions.md`     | Estilo, nombres, errores. **Evoluciona con el proyecto.** |
 | `docs/verification.md`    | Cómo demostrar que funciona (tests, smoke, trazabilidad). |
 | `docs/learning.md`        | Cómo el arnés **aprende** convenciones por sí solo.       |
+| `docs/prd.md`             | PRD del proyecto (lo genera `/superpower`).              |
 | `docs/conventions-evolution.md` | Bitácora de cambios a convenciones (auditable).   |
 | `specs/<feature>/`        | `requirements.md`, `design.md`, `tasks.md` (Kiro-style).  |
 | `progress/current.md`     | Estado vivo de la sesión actual.                          |

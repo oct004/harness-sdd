@@ -65,13 +65,24 @@
 - [ ] Cada edición a `docs/conventions.md` quedó registrada con
       fecha, autor y motivo en `docs/conventions-evolution.md`.
 
+## C8 — Project docs (PRD + arquitectura)
+
+- [ ] `docs/prd.md` existe y está poblado (no es placeholder ni
+      scaffold). Lo genera `/superpower` al inicio del proyecto.
+- [ ] `docs/architecture.md` refleja la arquitectura real del
+      proyecto (no es el scaffold genérico del template).
+- [ ] `docs/conventions.md` está poblado con reglas específicas del
+      proyecto (no defaults genéricos).
+- [ ] Si falta cualquiera de los 3, el `orchestrator` lo detecta al
+      arranque y sugiere correr `/superpower`.
+
 ---
 
 **Cómo usar este archivo:** un agente revisor (`reviewer`)
 recorre cada checkbox, marca `[x]` o `[ ]`, y rechaza el cierre de
-sesión si quedan boxes vacíos en C1–C7 (C1 es estructural y se marca
+sesión si quedan boxes vacíos en C1–C8 (C1 es estructural y se marca
 al bootstrap; los demás se ganan sesión a sesión).
 
-**Estado de plantilla:** al iniciar un proyecto nuevo, C1 está
-marcado (estructura OK) y C2–C7 están sin marcar (esperan la primera
-feature completada).
+**Estado de plantilla:** al iniciar un proyecto nuevo desde el
+template, C1 está marcado (estructura OK) y C2–C8 están sin marcar
+(esperan la primera feature completada y el primer `/superpower`).

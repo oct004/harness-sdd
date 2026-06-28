@@ -68,6 +68,8 @@ $baseFiles = @(
     "CHECKPOINTS.md",
     "README.md"
 )
+# docs/prd.md es opcional al inicio (lo genera /superpower);
+# se valida más abajo como soft-check, no como [FAIL].
 
 foreach ($f in $baseFiles) {
     if (-not (Test-Path $f)) {
@@ -176,6 +178,23 @@ if (Test-Path "tests") {
 
 # --- 4b. Validando coherencia de feature_list.json vs specs --------
 Sect "4b. Validando coherencia"
+
+# ¿Existe PRD? Si no, sugiere /superpower (soft check, [INFO] no [FAIL]).
+if (-not (Test-Path "docs/prd.md")) {
+    Write-Host "[INFO]  docs/prd.md no existe. Sugerencia: corre /superpower" -ForegroundColor Magenta
+    Write-Host "        para generar el PRD del proyecto via entrevista guiada." -ForegroundColor Magenta
+} else {
+    Ok "Existe docs/prd.md (PRD del proyecto)"
+}
+
+# ¿La arquitectura es todavía el scaffold genérico?
+if (Test-Path "docs/architecture.md") {
+    $archContent = Get-Content "docs/architecture.md" -Raw -ErrorAction SilentlyContinue
+    if ($archContent -match "Este doc define el estándar de calidad\.") {
+        Write-Host "[INFO]  docs/architecture.md parece el scaffold del template." -ForegroundColor Magenta
+        Write-Host "        Sugerencia: corre /superpower para regenerarla." -ForegroundColor Magenta
+    }
+}
 
 # ¿Hay features done sin tests?
 try {

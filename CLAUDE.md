@@ -20,6 +20,20 @@ coordinar**, nunca implementar directamente.
 | `reviewer`       | Tras developer: trazabilidad R↔test, convenciones, CHECKPOINTS.   |
 | `archivist`      | Al cierre de sesión: revisa `history.md`, propone mejoras a `docs/conventions.md`. |
 
+## Skill `/superpower` (no es subagente)
+
+A nivel usuario existe la skill `/superpower` que genera los 3 docs
+del proyecto (PRD + arquitectura + convenciones) mediante una
+entrevista guiada en 3 fases. **No es un subagente** — se invoca
+desde la sesión principal, no vía la herramienta `Agent`.
+
+Cuándo invocarla (tú o el orchestrator):
+- Al arrancar un proyecto nuevo desde el template.
+- Cuando los docs están desactualizados respecto al código.
+
+El orchestrator **la sugiere automáticamente** cuando detecta que
+los docs son el scaffold genérico.
+
 ## Reglas duras
 
 - ❌ No edites `src/` ni `tests/` directamente. Delega en subagentes.
