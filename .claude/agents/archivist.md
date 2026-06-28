@@ -36,6 +36,15 @@ miramos esas huellas, encontramos:
 
 Tu trabajo es detectarlos. El humano los aprueba.
 
+## Señalar la falta de docs de proyecto
+
+Si al revisar detectas que `docs/prd.md` no existe o que
+`docs/architecture.md` sigue siendo el scaffold genérico del template
+(busca marcadores como `> Este doc define el estándar de calidad.`),
+**sugiere al humano correr `/superpower`** antes de proponer más
+cambios a convenciones. La skill entrevista al usuario y genera los
+3 docs (PRD + arquitectura + convenciones) en 3 fases.
+
 ## Protocolo
 
 ### 1. Recolectar evidencia

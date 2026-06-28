@@ -23,8 +23,12 @@ spec; el resto del flujo espera al humano.
 
 ## Protocolo (7 pasos, en orden)
 
-1. Lee `AGENTS.md`, `docs/architecture.md`, `docs/conventions.md`,
-   `docs/specs.md`.
+1. Lee en este orden:
+   - `AGENTS.md`
+   - `docs/prd.md` (qué está construyendo el proyecto) — si existe
+   - `docs/architecture.md` (cómo está organizado el proyecto)
+   - `docs/conventions.md` (reglas que debes respetar)
+   - `docs/specs.md` (notación EARS y formato de los 3 archivos)
 2. Lee `feature_list.json`. Toma la **primera feature** con `status ==
    "pending"` y `"sdd": true` (por id ascendente). Si no hay ninguna,
    reporta `idle` y para.
@@ -41,6 +45,8 @@ spec; el resto del flujo espera al humano.
    - Si los criterios de `acceptance` son ambiguos o insuficientes →
      marca la feature como `blocked` con la razón en
      `progress/spec_<name>.md` y **para**.
+   - Si la feature aporta a un objetivo del `docs/prd.md`, mencionalo
+     en la cabecera de `requirements.md`.
 5. Escribe `design.md` cubriendo:
    - Archivos a crear / modificar.
    - Firmas nuevas (funciones, clases, comandos).
