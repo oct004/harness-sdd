@@ -1,6 +1,6 @@
 {
   "project": "flow",
-  "description": "Harness SDD vacío, listo para arrancar. Las features se añaden a medida que se necesitan.",
+  "description": "Go SDK + CLI estilo Claude Code con workflows SDD/TDD/Clean/GoF como diferenciador. Bootstrap hecho con /superpower el 2026-06-28.",
   "rules": {
     "one_feature_at_a_time": true,
     "require_tests_to_close": true,
@@ -8,5 +8,208 @@
     "valid_status": ["pending", "spec_ready", "in_progress", "done", "blocked"],
     "sdd_required_when": "feature has \"sdd\": true"
   },
-  "features": []
+  "features": [
+    {
+      "id": 1,
+      "name": "cli_skeleton",
+      "title": "CLI Skeleton",
+      "description": "Binario `flow` con Cobra + root command + subcomando `flow doctor`. Config loader para flow.json + ~/.flow/config.toml. Logger slog JSON. Sin tools, sin agent loop. Es el cimiento que todo lo demás usa.",
+      "acceptance": [
+        "`go build ./cmd/flow` produce binario estático sin cgo",
+        "`flow --version` imprime versión, commit y fecha",
+        "`flow doctor` valida entorno (Go version, paths, sqlite) y sale 0",
+        "Config se carga desde ./flow.json (proyecto) y ~/.flow/config.toml (usuario), con precedence correcto",
+        "Logger emite JSON estructurado a stderr vía log/slog",
+        "Makefile con targets: build, test, lint, run, clean",
+        "Tests unitarios para config loader y root command (≥80% coverage en cli/)",
+        "Cross-compile OK para linux/darwin/windows × amd64/arm64"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": []
+    },
+    {
+      "id": 2,
+      "name": "llm_provider_interface",
+      "title": "LLM Provider Interface",
+      "description": "Interface Provider en sdk/llm + tipos comunes (Message, Role, ToolCall, ToolResult, Request, StreamEvent). Sin implementaciones concretas. Es la base para todos los providers.",
+      "acceptance": [
+        "Interface `Provider` con métodos `Complete(ctx, Request) (Response, error)` y `Stream(ctx, Request) (<-chan StreamEvent, <-chan error)`",
+        "Tipos exportados: Message, Role, ContentBlock, ToolCall, ToolResult, Request, Response, StreamEvent",
+        "Errores sentinel: ErrProviderUnavailable, ErrInvalidRequest, ErrContextTooLong, ErrRateLimited",
+        "FakeProvider en sdk/llm/testing/ con Responses programables",
+        "Example_test.go ejecutable que muestra el happy path",
+        "Tests unitarios ≥90% coverage en sdk/llm/",
+        "Respeta la regla de imports: sdk/llm NO importa providers/*"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [1]
+    },
+    {
+      "id": 3,
+      "name": "provider_anthropic",
+      "title": "Anthropic Provider",
+      "description": "Implementación Anthropic del Provider interface. Messages API + streaming (SSE) + tool use. Contract tests con fixtures JSONL (sin llamadas en vivo).",
+      "acceptance": [
+        "Implementa sdk/llm.Provider",
+        "Soporta streaming via Server-Sent Events",
+        "Soporta tool use: tool_choice, tool_use blocks, tool_result blocks",
+        "Lee API key de env var ANTHROPIC_API_KEY (sin hardcodear)",
+        "Maneja rate limiting (HTTP 429) con backoff exponencial",
+        "Maneja context overflow (HTTP 400) con error tipado",
+        "Contract tests con fixtures JSONL en testdata/fixtures/anthropic/",
+        "Tests unitarios con FakeHTTPClient (≥90% coverage)",
+        "Example_test.go con un caso real (usa fixture, no llamada en vivo)",
+        "Soporta los modelos claude-opus-4-6, claude-sonnet-4-6, claude-haiku-4-5"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [2]
+    },
+    {
+      "id": 4,
+      "name": "tool_interface",
+      "title": "Tool Interface",
+      "description": "Interface Tool + ToolRegistry dinámico. Carga de tools built-in y de plugins via Register(). Base para todos los tools (filesystem, bash, git, etc.).",
+      "acceptance": [
+        "Interface `Tool` con Name, Description, Schema, Execute(ctx, args) (ToolResult, error)",
+        "ToolRegistry: Register, Get, List, Call (dispatch por nombre)",
+        "Errores sentinel: ErrToolNotFound, ErrToolInvalidArgs, ErrToolDenied",
+        "ToolSchema como JSON Schema (draft 2020-12) marshalable",
+        "Soporta ejecución concurrente con context.Context (cancelación)",
+        "FakeTool en sdk/tools/testing/ con Responses programables",
+        "Tests unitarios ≥90% coverage en sdk/tools/registry",
+        "Example_test.go con registry + 2 tools de ejemplo"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [1]
+    },
+    {
+      "id": 5,
+      "name": "tool_filesystem_basic",
+      "title": "Filesystem Tools (Basic)",
+      "description": "Tools Read, Write, Edit con unified-diff + rollback. Tree y ListDirectory. Respeta .gitignore. Cross-platform (Linux/Mac/Windows).",
+      "acceptance": [
+        "Read lee archivo con offset/limit opcionales; rechaza archivos > 10 MB por defecto",
+        "Write crea/sobreescribe atómicamente (temp + os.Rename)",
+        "Edit genera unified diff y permite rollback al estado previo",
+        "Tree lista directorio recursivamente con profundidad máxima configurable",
+        "ListDirectory lista directorio no recursivo",
+        "Respeta .gitignore vía go-gitignore",
+        "Errores: ErrFileNotFound, ErrFileTooLarge, ErrPermissionDenied, ErrInvalidOffset",
+        "Tests unitarios + integration con fixtures (≥90% coverage)",
+        "Cross-platform: usa filepath.Join, no asume / como separador",
+        "Path traversal bloqueado (no se puede acceder a archivos fuera del CWD sin allow)"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [4]
+    },
+    {
+      "id": 6,
+      "name": "agent_loop_basic",
+      "title": "Agent Loop (Basic)",
+      "description": "Loop Think → Plan → Tool → Observe. Permission check integrado. Hooks (callbacks Go) en PreToolUse/PostToolUse. Eventos en bus. Comandos `flow chat` y `flow run`. Sin session persistence (eso es la siguiente feature).",
+      "acceptance": [
+        "Loop termina cuando LLM devuelve stop_reason=end_turn o max_iterations alcanzado",
+        "Permission check antes de cada tool call (consulta rules en sdk/permissions)",
+        "Hooks PreToolUse y PostToolUse funcionan como callbacks Go (no shell)",
+        "Eventos emitidos al bus: AgentStarted, AgentFinished, ToolStarted, ToolFinished, ToolFailed, LLMStarted, LLMFinished",
+        "Streaming de la respuesta al usuario (texto aparece mientras se genera)",
+        "Cancelación: ctx.Done() propaga a LLM, tools y hooks",
+        "Comando `flow chat` (interactivo, REPL-like)",
+        "Comando `flow run --goal \"...\"` (one-shot)",
+        "Comando `flow exec --tool <name> --args <json>` (tool directo, bypass LLM)",
+        "Tests unitarios + integration con FakeProvider (≥90% coverage)",
+        "Backpressure: el bus de eventos no bloquea el runtime"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [2, 3, 4, 5]
+    },
+    {
+      "id": 7,
+      "name": "session_persistence",
+      "title": "Session Persistence",
+      "description": "SQLite schema (sessions, messages, tool_invocations) con sqlc. Comandos `flow memory list/show/resume`. Export JSONL para transcripts.",
+      "acceptance": [
+        "Schema SQL según docs/architecture.md (sessions, messages, tool_invocations)",
+        "Codegen sqlc produce tipos Go tipados",
+        "API: SaveSession, LoadSession, AppendMessage, RecordToolCall, ListSessions, ResumeSession",
+        "Migraciones versionadas (tabla schema_migrations)",
+        "Export a JSONL en ~/.flow/sessions/<id>.jsonl para transcripts",
+        "Comando `flow memory list` lista sesiones",
+        "Comando `flow memory show <id>` muestra detalle",
+        "Comando `flow memory resume <id>` continúa con context completo",
+        "Tests unitarios + integration con SQLite real (≥90% coverage)",
+        "Pure-Go SQLite (modernc.org/sqlite, sin cgo)"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [1, 6]
+    },
+    {
+      "id": 8,
+      "name": "workflow_sdd",
+      "title": "SDD Workflow",
+      "description": "Workflow Spec-Driven Development como first-class. Subagentes spec-author, design-reviewer, task-decomposer. Comando `flow plan <feature>` ejecuta el ciclo spec → review → done. EL DIFERENCIADOR vs Claude Code: el workflow es opinionated, no opcional.",
+      "acceptance": [
+        "Subagentes registrados en sdk/agent con prompts SDD-aware (EARS format)",
+        "Comando `flow plan <feature-name>` ejecuta el ciclo completo",
+        "Spec output sigue formato Kiro-style EARS (Event-driven, Ambient, State-driven, Optional, Unwanted)",
+        "Design output incluye diagrama de componentes ASCII, tipos clave, interfaces",
+        "Tasks output es ordered list, cada T<n> traza a uno o más R<n>",
+        "Hooks pueden transformar specs antes de commit (ej. validación de formato)",
+        "Tests unitarios + integration con FakeProvider (≥90% coverage)",
+        "Documentación en workflows/sdd/SKILL.md",
+        "Subagentes respetan isolation de context (cada uno tiene su propio message history)",
+        "Output va a specs/<feature>/{requirements,design,tasks}.md"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [6, 7]
+    },
+    {
+      "id": 9,
+      "name": "provider_deepseek",
+      "title": "DeepSeek Provider",
+      "description": "Implementación DeepSeek del Provider interface. API OpenAI-compatible (chat/completions) + streaming (SSE). La API de DeepSeek usa formato OpenAI, requiere traducción desde el formato interno de flow (Anthropic-shaped Blocks).",
+      "acceptance": [
+        "Implementa sdk/llm.Provider",
+        "Soporta streaming via Server-Sent Events",
+        "Traduce llm.Message (Blocks) → formato OpenAI (content string + tool_calls)",
+        "Lee API key de DEEPSEEK_API_KEY o config",
+        "Maneja rate limiting (HTTP 429) con backoff exponencial",
+        "Contract tests con fixtures JSONL",
+        "Tests unitarios con FakeHTTPClient (≥90% coverage)",
+        "Example_test.go ejecutable con fixture",
+        "Soporta modelos deepseek-chat y deepseek-reasoner",
+        "Integrado en buildProviderFromConfig (cli/plan.go)"
+      ],
+      "sdd": true,
+      "status": "done",
+      "depends_on": [2]
+    },
+    {
+      "id": 10,
+      "name": "tui_ux",
+      "title": "TUI UX — Claude Code-style terminal",
+      "description": "Terminal UI rica estilo Claude Code: streaming con colores, tool calls formateados, permisos interactivos, indicador de progreso, markdown rendering. Usa ANSI/lipgloss para estilizar la salida.",
+      "acceptance": [
+        "Streaming de texto con formato ANSI (colores para roles, bold, italic)",
+        "Tool calls mostrados con iconos (✓/✗), nombre, duración, args resumidos",
+        "Permisos interactivos con prompt legible y opciones claras",
+        "Spinner/indicador de progreso durante llamadas al LLM",
+        "Plan workflow muestra pasos con numeración y estado",
+        "Colores consistentes: usuario=cyan, asistente=white, sistema=yellow, error=red",
+        "Chat REPL con prompt estilizado y eco del input del usuario",
+        "Sin dependencias externas (solo ANSI codes + stdlib)"
+      ],
+      "sdd": false,
+      "status": "in_progress",
+      "depends_on": [1, 6]
+    }
+  ]
 }
