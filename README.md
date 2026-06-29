@@ -1,12 +1,35 @@
-# harness-sdd
+# flow
 
-> **Harness Engineering + Spec-Driven Development** para Claude Code.
-> Multi-agente, auditado, con auto-aprendizaje de convenciones.
->
-> Basado en [`betta-tech/harness-sdd`](https://github.com/betta-tech/harness-sdd),
-> adaptado a Windows PowerShell y con nombres de rol SDLC estándar.
+> **Go SDK + CLI** for autonomous coding agents. Claude Code-style terminal
+> experience with multi-provider LLM support (DeepSeek, Anthropic).
+> Opinionated workflows (SDD, TDD) — the differentiator.
 
-## Cómo usar este template
+## Install
+
+```powershell
+# Windows (PowerShell) — one command
+iwr -useb https://raw.githubusercontent.com/oct004/flow/main/install.ps1 | iex
+```
+
+```bash
+# Linux / macOS — one command
+curl -fsSL https://raw.githubusercontent.com/oct004/flow/main/install.sh | bash
+```
+
+```bash
+# Or via Go
+go install github.com/oct004/flow/cmd/flow@latest
+```
+
+## Quick start
+
+```powershell
+flow --help
+flow doctor
+flow plan my_feature --dry-run
+flow chat
+flow run --goal "Your goal here"
+```
 
 ### Opción 1 — Desde GitHub (recomendado)
 
